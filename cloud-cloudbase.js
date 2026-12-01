@@ -7,7 +7,7 @@
  */
 (function () {
   const CFG = window.SURVEY_CONFIG;
-  const SDK_URL = 'https://static.cloudbase.net/cloudbase-js-sdk/2.7.1/cloudbase.full.js';
+  const SDK_URL = 'https://static.cloudbase.net/cloudbase-js-sdk/2.9.0/cloudbase.full.js';
   const COLLECTION = CFG.cloudbaseCollection || 'survey_responses';
 
   let app = null;
