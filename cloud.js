@@ -86,9 +86,28 @@
     return CFG.indexBins[h % CFG.indexBins.length];
   }
 
+  /* 应急写盘：POST 新建故障时，复用存量 bin 用 PUT 覆盖，避免答卷丢失 */
+  async function saveViaFallback(record) {
+    const pool = CFG.fallbackBinIds || [];
+    if (!pool.length) throw new Error('无可用应急存储位');
+    let cursor = 0;
+    try { cursor = Number(localStorage.getItem('tea_fb_cursor') || 0) || 0; } catch (e) {}
+    const idx = cursor % pool.length;
+    const binId = pool[idx];
+    try { localStorage.setItem('tea_fb_cursor', String(cursor + 1)); } catch (e) {}
+    await writeBin(binId, record); // PUT 覆盖该存量 bin（索引已指向它，后台可直接读到）
+    return { binId, shard: shardFor(binId), fallback: true };
+  }
+
   /* 先把答卷写入独立 bin，再把索引写入分片 bin；索引采用读取-追加-写回 + 重试 */
   async function saveResponse(record) {
-    const binId = await createBin(record);
+    let binId;
+    try {
+      binId = await createBin(record);
+    } catch (e) {
+      // POST 故障（503）：切换到应急 PUT 覆盖模式
+      return await saveViaFallback(record);
+    }
     const shard = shardFor(binId);
     let lastErr;
     for (let attempt = 0; attempt < 7; attempt++) {
