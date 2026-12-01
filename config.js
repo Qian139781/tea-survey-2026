@@ -7,6 +7,7 @@ window.SURVEY_CONFIG = {
   cloudbaseEnv: "",
   cloudbaseCollection: "survey_responses",
   // 应急：extendsclass 新建记录(POST)故障期间，复用存量 bin（PUT 覆盖写入）
-  fallbackBinIds: ["ddcbdbe","cbfcfba","eddbdac","aedaeaf","ceababe","cdbccaa","edfcfba","eefecaf","acbceaa","eebafae","bbacbcf","debbdff","cddadda","bccfcea","dfbfcdb","dcdcbaa","debbafb","dbaabff","fbbeadf","ebbafac","ffacbda","ddfbbba","fafdfff","aefebcb","fbcfbfa","dbcdeaa","beeddbf","cdcbebc","faddbcb","aacbeff","bcacbed","ebecbdd","dbffeff","fecfbdc","aeefcef","daecbdd"],
+  // 按原答卷时间从早到晚排列：新答卷优先覆盖最早的，逐位推进
+  fallbackBinIds: ["ffacbda","ebecbdd","dbffeff","ddfbbba","cbfcfba","fecfbdc","dcdcbaa","eebafae","bbacbcf","aefebcb","debbafb","fbcfbfa","acbceaa","dbaabff","fbbeadf","dbcdeaa","eddbdac","aedaeaf","ceababe","beeddbf","debbdff","cdcbebc","faddbcb","cddadda","fafdfff","bccfcea","aeefcef","daecbdd","ebbafac","ddcbdbe","cdbccaa","aacbeff","edfcfba","dfbfcdb","bcacbed","eefecaf"],
   version: "V1.6"
 };

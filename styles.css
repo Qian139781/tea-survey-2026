@@ -307,6 +307,9 @@ table.data tbody tr:hover { background: #fbfcf9; }
 .group-tag.c { background: #edf0f8; color: #4a5d8a; }
 .group-tag.d, .group-tag.x { background: #f2f2f2; color: #777; }
 .tag-group { display: inline-block; margin-left: 4px; padding: 2px 7px; border-radius: 999px; font-size: 10px; background: #e1f5ee; color: #0f6e56; border: 1px solid #9fe1cb; white-space: nowrap; }
+.tag-origin { display:inline-block; margin-right:6px; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; white-space:nowrap; }
+.tag-origin.old { background:#f0f0f0; color:#888; border:1px solid #ddd; }
+.tag-origin.new { background:#fdeede; color:#a35a12; border:1px solid #f0c89a; }
 .detail-row td { background: #fafbf7; }
 .detail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 6px 20px; }
 .detail-grid div { padding: 3px 0; border-bottom: 1px dashed var(--line); word-break: break-word; }

@@ -136,7 +136,7 @@
       const g = groupOf(r.a);
       const idx = start + i;
       let h = '<tr data-idx="' + idx + '" style="cursor:pointer">' +
-        '<td>' + (idx + 1) + '</td><td>' + esc(new Date(r.ts).toLocaleString('zh-CN')) + '</td>' +
+        '<td>' + (idx + 1) + '</td><td>' + (r._new ? '<span class="tag-origin new">新替换</span>' : '<span class="tag-origin old">原始</span>') + esc(new Date(r.ts).toLocaleString('zh-CN')) + '</td>' +
         '<td>' + esc(flat(r.a.Q1)) + '</td><td>' + esc(flat(r.a.Q3)) + '</td>' +
         '<td>' + esc(String(flat(r.a.Q15)).slice(0, 12)) + '</td><td>' + esc(flat(r.a.Q19)) + '</td>' +
         '<td>' + esc(flat(r.a.Q22)) + '</td>' +
@@ -147,6 +147,7 @@
         h += '<tr class="detail-row"><td colspan="10"><div class="detail-grid">' +
           QS.map(q => '<div><b>' + q.id + '</b>' + esc(flat(r.a[q.id]) || '—') + '</div>').join('') +
           '<div><b>填写时长</b>' + esc(r.dur || '—') + ' 秒</div><div><b>回执码</b>' + esc(r.binId || '—') + '</div>' +
+          (r._new ? '<div><b>替换时间</b>' + esc(new Date(r._replacedAt).toLocaleString('zh-CN')) + '</div><div><b>覆盖的原答卷时间</b>' + esc(r._oldTs ? new Date(r._oldTs).toLocaleString('zh-CN') : '—') + '</div>' : '') +
           '<div><b>知茶内测群</b>' + (r.group === 'yes' ? '愿意加入' : (r.group === 'no' ? '暂不需要' : '未选择')) + '</div>' +
           '</div></td></tr>';
       }

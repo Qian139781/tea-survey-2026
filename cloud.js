@@ -86,17 +86,32 @@
     return CFG.indexBins[h % CFG.indexBins.length];
   }
 
-  /* 应急写盘：POST 新建故障时，复用存量 bin 用 PUT 覆盖，避免答卷丢失 */
+  /* 应急写盘：POST 新建故障时，从最早的存量答卷开始依次覆盖，并打上「新答卷」标记 */
   async function saveViaFallback(record) {
-    const pool = CFG.fallbackBinIds || [];
+    const pool = CFG.fallbackBinIds || []; // 已按原答卷时间从早到晚排列
     if (!pool.length) throw new Error('无可用应急存储位');
-    let cursor = 0;
-    try { cursor = Number(localStorage.getItem('tea_fb_cursor') || 0) || 0; } catch (e) {}
-    const idx = cursor % pool.length;
-    const binId = pool[idx];
-    try { localStorage.setItem('tea_fb_cursor', String(cursor + 1)); } catch (e) {}
-    await writeBin(binId, record); // PUT 覆盖该存量 bin（索引已指向它，后台可直接读到）
-    return { binId, shard: shardFor(binId), fallback: true };
+
+    // 打标记：_new=1 表示这是替换写入的新答卷；_replacedAt 记录替换时间
+    const now = new Date().toISOString();
+    const marked = Object.assign({}, record, { _new: 1, _replacedAt: now, _oldTs: record.ts || '' });
+
+    // 从本地游标位置开始，找第一个「尚未被替换」的位置（旧答卷无 _new 标记），避免覆盖已写入的新答卷
+    let start = 0;
+    try { start = Number(localStorage.getItem('tea_fb_cursor') || 0) || 0; } catch (e) {}
+    let chosen = -1, chosenBin = '';
+    for (let step = 0; step < pool.length; step++) {
+      const idx = (start + step) % pool.length;
+      const id = pool[idx];
+      let cur = null;
+      try { cur = await readBin(id); } catch (e) { cur = null; }
+      if (!cur || !cur._new) { chosen = idx; chosenBin = id; break; }
+    }
+    if (chosen < 0) { // 全部已替换，从头轮替最早的
+      chosen = 0; chosenBin = pool[0];
+    }
+    await writeBin(chosenBin, marked);
+    try { localStorage.setItem('tea_fb_cursor', String((chosen + 1) % pool.length)); } catch (e) {}
+    return { binId: chosenBin, shard: shardFor(chosenBin), fallback: true };
   }
 
   /* 先把答卷写入独立 bin，再把索引写入分片 bin；索引采用读取-追加-写回 + 重试 */
